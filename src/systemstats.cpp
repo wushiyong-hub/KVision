@@ -353,6 +353,17 @@ StatsWorker::~StatsWorker()
 
 void StatsWorker::doWork()
 {
+    // XD-CCTV: nobody is looking at the stats panel -> sample only every 10th tick (GPU/PDH queries are expensive)
+    {
+        static int s_idleTick = 0;
+        if (!m_uiActive.load(std::memory_order_relaxed)) {
+            if ((++s_idleTick % 10) != 1) {
+                return;
+            }
+        } else {
+            s_idleTick = 0;
+        }
+    }
     if (m_pidCacheTicks <= 0) {
         m_cachedPids = getProgramPids();
         m_pidCacheTicks = 5; // Refresh PID list every 5 seconds to reduce CPU/RAM overhead
