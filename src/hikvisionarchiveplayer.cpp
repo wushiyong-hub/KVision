@@ -1048,10 +1048,10 @@ void HikvisionArchivePlayer::PlayDataCallBack(LONG lPlayHandle, DWORD dwDataType
         }
         qDebug() << "[HikArchive] PlayM4_OpenStream OK";
 
-        if (!PlayM4_SetDisplayBuf(activePort, 15)) {
+        if (!PlayM4_SetDisplayBuf(activePort, 8)) {
             qWarning() << "[HikArchive] PlayM4_SetDisplayBuf FAILED. PlayM4 error:" << PlayM4_GetLastError(activePort);
         } else {
-            qDebug() << "[HikArchive] PlayM4_SetDisplayBuf (15 frames) OK";
+            qDebug() << "[HikArchive] PlayM4_SetDisplayBuf (8 frames) OK";
         }
         
         // Register this instance in port map
@@ -1214,7 +1214,7 @@ void HikvisionArchivePlayer::DecCallBack(long nPort, char *pBuf, long nSize, FRA
             return;
         }
 
-        if (player->m_pendingTasks.load() + player->m_guiPendingTasks.load() >= 5) {
+        if (player->m_pendingTasks.load() + player->m_guiPendingTasks.load() >= 3) {
             // Drop frame to prevent thread pools/queues from filling up
             return;
         }

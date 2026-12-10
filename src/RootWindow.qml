@@ -270,6 +270,12 @@ ApplicationWindow {
     }
 
     function applyUpdateCheckResult(latestVersion, releaseUrl) {
+        // XD-CCTV: this fork has its own releases; never advertise upstream versions (also avoids the endless update-glow animation)
+        hasNewVersion = false;
+        newVersionString = "";
+        updateCheckStatus = "up_to_date";
+        isCheckingUpdates = false;
+        return true;
         var latest = String(latestVersion || "").trim();
         if (latest === "") {
             return false;
