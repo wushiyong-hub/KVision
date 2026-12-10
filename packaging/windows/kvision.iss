@@ -28,7 +28,7 @@ UninstallDisplayName=XD-CCTV
 Compression=lzma2/normal
 SolidCompression=yes
 WizardStyle=modern
-OutputBaseFilename=XD-CCTV-windows-x64-setup
+OutputBaseFilename=KVision-windows-x64-setup
 CloseApplications=yes
 RestartApplications=no
 
