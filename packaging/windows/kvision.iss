@@ -8,14 +8,14 @@
 
 [Setup]
 AppId={{7B6E8E5A-3A2C-4F1D-9B7A-8C4E2D1F9A01}
-AppName=KVision VMS
+AppName=XD-CCTV
 AppVersion={#MyAppVersion}
-AppVerName=KVision VMS {#MyAppVersion}
+AppVerName=XD-CCTV {#MyAppVersion}
 AppPublisher=Arkanista
 AppPublisherURL=https://github.com/Arkanista/KVision
 AppSupportURL=https://github.com/Arkanista/KVision/issues
 AppUpdatesURL=https://github.com/Arkanista/KVision/releases
-DefaultDirName={autopf}\KVision
+DefaultDirName={autopf}\XD-CCTV
 DefaultGroupName=KVision
 AllowNoIcons=yes
 PrivilegesRequired=lowest
@@ -24,11 +24,11 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 SetupIconFile=..\..\images\kvision.ico
 UninstallDisplayIcon={app}\kvision.exe
-UninstallDisplayName=KVision VMS
+UninstallDisplayName=XD-CCTV
 Compression=lzma2/normal
 SolidCompression=yes
 WizardStyle=modern
-OutputBaseFilename=KVision-windows-x64-setup
+OutputBaseFilename=XD-CCTV-windows-x64-setup
 CloseApplications=yes
 RestartApplications=no
 
@@ -43,9 +43,9 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\KVision VMS"; Filename: "{app}\kvision.exe"; WorkingDir: "{app}"
-Name: "{group}\{cm:UninstallProgram,KVision VMS}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\KVision VMS"; Filename: "{app}\kvision.exe"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{group}\XD-CCTV"; Filename: "{app}\kvision.exe"; WorkingDir: "{app}"
+Name: "{group}\{cm:UninstallProgram,XD-CCTV}"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\XD-CCTV"; Filename: "{app}\kvision.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\kvision.exe"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,KVision VMS}"; Flags: nowait postinstall skipifsilent runasoriginaluser
+Filename: "{app}\kvision.exe"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,XD-CCTV}"; Flags: nowait postinstall skipifsilent runasoriginaluser

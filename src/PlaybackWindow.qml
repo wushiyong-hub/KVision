@@ -1137,6 +1137,33 @@ Window {
         }
     }
 
+    // XD-CCTV: do not wait forever for recorder end-time / clock sync before the first playback
+    Timer {
+        id: initialSeekTimeoutTimer
+        interval: 3000
+        repeat: false
+        running: Object.keys(playbackWindow.pendingInitialSeek).length > 0
+        onTriggered: {
+            var keys = Object.keys(playbackWindow.pendingInitialSeek);
+            for (var i = 0; i < keys.length; i++) {
+                var key = keys[i];
+                if (playbackWindow.pendingInitialSeek[key] !== true) continue;
+                var idx = key.lastIndexOf("_");
+                var ip = key.substring(0, idx);
+                var ch = parseInt(key.substring(idx + 1));
+                var tmpFetch = Object.assign({}, playbackWindow.recorderClockOffsetFetching);
+                delete tmpFetch[ip];
+                playbackWindow.recorderClockOffsetFetching = tmpFetch;
+                if (playbackWindow.playheadTimeMs <= 0) {
+                    var off = 120;
+                    if (typeof rootWindow !== "undefined" && rootWindow.generalSettings) off = rootWindow.generalSettings.playbackOffsetSeconds;
+                    playbackWindow.playheadTimeMs = Date.now() - off * 1000;
+                }
+                playbackWindow.checkInitialSeek(ip, ch, playbackWindow.pendingInitialSeekSegments[key] || []);
+            }
+        }
+    }
+
     Timer {
         id: playbackTimer
         interval: 1000
@@ -4263,6 +4290,39 @@ Window {
                                 ToolTip.timeout: Compact.toolTipTimeout
                                 ToolTip.visible: hovered
                                 ToolTip.text: qsTr("LNG_00133")
+                            }
+                            TextField {
+                                id: timeJumpField
+                                Layout.preferredWidth: 64
+                                Layout.preferredHeight: 26
+                                placeholderText: "HH:mm"
+                                text: Qt.formatTime(new Date(playbackWindow.playheadTimeMs), "HH:mm")
+                                inputMask: "99:99"
+                                selectByMouse: true
+                                color: "white"
+                                font.pixelSize: 11
+                                horizontalAlignment: TextInput.AlignHCenter
+                                background: Rectangle {
+                                    color: "#0f151b"
+                                    radius: 4
+                                    border.color: timeJumpField.activeFocus ? "#00f5d4" : "#2a3540"
+                                    border.width: 1
+                                }
+                                ToolTip.delay: Compact.toolTipDelay
+                                ToolTip.timeout: Compact.toolTipTimeout
+                                ToolTip.visible: hovered
+                                ToolTip.text: "跳转到指定时间 (HH:mm)，回车确认"
+                                onAccepted: {
+                                    var m = /^(\d{1,2}):(\d{1,2})/.exec(text)
+                                    if (!m || parseInt(m[1]) > 23 || parseInt(m[2]) > 59) return
+                                    var ms = (parseInt(m[1]) * 60 + parseInt(m[2])) * 60000
+                                    autoFollowEnabled = true
+                                    playbackWindow.playAtTime(currentDate, ms)
+                                    panOffsetMs = ms - (zoomHours * 3600000) / 2
+                                    normalizePanOffset()
+                                    timeline.requestPaint()
+                                    focus = false
+                                }
                             }
                         }
 

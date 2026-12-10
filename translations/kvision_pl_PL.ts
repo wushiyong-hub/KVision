@@ -21,7 +21,7 @@
         </message>
         <message>
             <source>LNG_00003</source>
-            <translation>KVision VMS</translation>
+            <translation>XD-CCTV</translation>
         </message>
         <message>
             <source>LNG_00002</source>
@@ -100,7 +100,7 @@
         </message>
         <message>
             <source>LNG_00018</source>
-            <translation>KVision VMS - Okno pomocnicze</translation>
+            <translation>XD-CCTV - Okno pomocnicze</translation>
         </message>
         <message>
             <source>LNG_00017</source>
@@ -2347,11 +2347,11 @@
         </message>
         <message>
             <source>LNG_00018</source>
-            <translation>KVision VMS - Okno pomocnicze</translation>
+            <translation>XD-CCTV - Okno pomocnicze</translation>
         </message>
         <message>
             <source>LNG_00003</source>
-            <translation>KVision VMS</translation>
+            <translation>XD-CCTV</translation>
         </message>
         <message>
             <source>LNG_00219</source>
@@ -4105,7 +4105,7 @@
         </message>
         <message>
             <source>LNG_00003</source>
-            <translation>KVision VMS</translation>
+            <translation>XD-CCTV</translation>
         </message>
         <message>
             <source>LNG_00319</source>
@@ -4652,7 +4652,7 @@
         </message>
         <message>
             <source>LNG_00003</source>
-            <translation>KVision VMS</translation>
+            <translation>XD-CCTV</translation>
         </message>
         <message>
             <source>LNG_00453</source>

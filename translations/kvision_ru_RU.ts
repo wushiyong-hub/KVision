@@ -5,7 +5,7 @@
         <name>AuxiliaryLimitWarning</name>
         <message>
             <source>LNG_00003</source>
-            <translation>KVision VMS</translation>
+            <translation>XD-CCTV</translation>
         </message>
         <message>
             <source>LNG_00002</source>
@@ -1073,7 +1073,7 @@
         </message>
         <message>
             <source>LNG_00003</source>
-            <translation>KVision VMS</translation>
+            <translation>XD-CCTV</translation>
         </message>
         <message>
             <source>LNG_00219</source>
@@ -1744,7 +1744,7 @@
         </message>
         <message>
             <source>LNG_00003</source>
-            <translation>KVision VMS</translation>
+            <translation>XD-CCTV</translation>
         </message>
         <message>
             <source>LNG_00319</source>
@@ -2359,7 +2359,7 @@
         <name>SingleInstanceWarning</name>
         <message>
             <source>LNG_00003</source>
-            <translation>KVision VMS</translation>
+            <translation>XD-CCTV</translation>
         </message>
         <message>
             <source>LNG_00453</source>
