@@ -37,6 +37,13 @@ HikvisionManager::HikvisionManager(QObject *parent)
             NET_DVR_SetReconnect(10000, TRUE);
             m_initialized = true;
             qDebug() << "[Hikvision] HCNetSDK Initialized successfully in background.";
+            // XD-CCTV: pre-warm the PlayM4 decoder so the first playback does not pay ~1.5s init cost
+            {
+                LONG warmPort = -1;
+                if (PlayM4_GetPort(&warmPort)) {
+                    PlayM4_FreePort(warmPort);
+                }
+            }
         } else {
             qWarning() << "[Hikvision] Failed to initialize HCNetSDK.";
         }

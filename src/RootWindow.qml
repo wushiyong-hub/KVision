@@ -3946,6 +3946,17 @@ ApplicationWindow {
         repeat: false
     }
 
+    // XD-CCTV: pre-compile the playback window QML shortly after startup so the first open is fast
+    property var playbackWindowWarmup: null
+    Timer {
+        interval: 2500
+        running: true
+        repeat: false
+        onTriggered: {
+            rootWindow.playbackWindowWarmup = Qt.createComponent("qrc:/src/PlaybackWindow.qml", Component.Asynchronous)
+        }
+    }
+
     Loader {
         id: playbackWindowLoader
         active: false
