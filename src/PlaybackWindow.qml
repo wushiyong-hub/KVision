@@ -4837,6 +4837,14 @@ Window {
                                     isPanning = false
                                     isDraggingPlayhead = false
                                     autoFollowEnabled = false
+                                    // XD-CCTV: grabbing the red playhead line starts a scrub drag
+                                    var pvMs = zoomHours * 3600000
+                                    var pPx = (currentPlayheadMs - panOffsetMs) / (pvMs / width)
+                                    if (Math.abs(mouse.x - pPx) <= 8) {
+                                        isDraggingPlayhead = true
+                                        dragPlayheadMs = currentPlayheadMs
+                                        timeline.requestPaint()
+                                    }
                                 }
                             }
                             
@@ -4850,6 +4858,10 @@ Window {
                                      normalizePanOffset(true)
                                      panSearchDebounceTimer.restart()
                                      lastMouseX = mouse.x
+                                     timeline.requestPaint()
+                                 } else if (pressedButtons & Qt.LeftButton && isDraggingPlayhead) {
+                                     var dragMs = panOffsetMs + mouse.x * msPerPixel
+                                     dragPlayheadMs = Math.max(0, Math.min(86399000, dragMs))
                                      timeline.requestPaint()
                                  } else if (pressedButtons & Qt.LeftButton && pressX >= 0) {
                                      var dxL = mouse.x - pressX
@@ -4867,6 +4879,14 @@ Window {
                              }
 
                              onReleased: {
+                                 if (mouse.button === Qt.LeftButton && isDraggingPlayhead) {
+                                     isDraggingPlayhead = false
+                                     pressX = -1
+                                     playAtTime(currentDate, dragPlayheadMs)
+                                     autoFollowEnabled = true
+                                     timeline.requestPaint()
+                                     return
+                                 }
                                  if (mouse.button === Qt.LeftButton) {
                                      var isDrag = isPanning || (pressX >= 0 && Math.abs(mouse.x - pressX) > 5)
                                      if (!isDrag && pressX >= 0) {
