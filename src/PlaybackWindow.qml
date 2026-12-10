@@ -4296,9 +4296,22 @@ Window {
                                 Layout.preferredWidth: 64
                                 Layout.preferredHeight: 26
                                 placeholderText: "HH:mm"
-                                text: Qt.formatTime(new Date(playbackWindow.playheadTimeMs), "HH:mm")
-                                inputMask: "99:99"
+                                validator: RegExpValidator { regExp: /^\d{0,2}:?\d{0,2}$/ }
                                 selectByMouse: true
+                                function syncFromPlayhead() {
+                                    text = Qt.formatTime(new Date(playbackWindow.playheadTimeMs), "HH:mm")
+                                }
+                                Component.onCompleted: syncFromPlayhead()
+                                onActiveFocusChanged: {
+                                    if (activeFocus) selectAll()
+                                    else syncFromPlayhead()
+                                }
+                                Connections {
+                                    target: playbackWindow
+                                    function onPlayheadTimeMsChanged() {
+                                        if (!timeJumpField.activeFocus) timeJumpField.syncFromPlayhead()
+                                    }
+                                }
                                 color: "white"
                                 font.pixelSize: 11
                                 horizontalAlignment: TextInput.AlignHCenter
@@ -4313,7 +4326,7 @@ Window {
                                 ToolTip.visible: hovered
                                 ToolTip.text: "跳转到指定时间 (HH:mm)，回车确认"
                                 onAccepted: {
-                                    var m = /^(\d{1,2}):(\d{1,2})/.exec(text)
+                                    var m = /^(\d{1,2}):?(\d{2})$/.exec(text.trim())
                                     if (!m || parseInt(m[1]) > 23 || parseInt(m[2]) > 59) return
                                     var ms = (parseInt(m[1]) * 60 + parseInt(m[2])) * 60000
                                     autoFollowEnabled = true
