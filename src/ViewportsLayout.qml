@@ -51,7 +51,11 @@ FocusScope {
             player.visible = Qt.binding(function() {
                 var vItem = root.model ? root.model.get(index) : null;
                 var itemVis = vItem ? (vItem.visible === ViewportsLayoutItem.Visible) : true;
-                return root.effectiveVisible && itemVis;
+                // XD-CCTV: while the playback window is open, stop pulling live streams for big layouts
+                // (e.g. the 59-channel NVR wall) so they don't starve the UI thread and the recorder
+                var pausedForPlayback = (typeof rootWindow !== "undefined" && rootWindow && rootWindow.isPlaybackWindowOpen
+                                         && (root.size.width * root.size.height) > 9);
+                return root.effectiveVisible && itemVis && !pausedForPlayback;
             });
             player.index = index;
             player.color = Qt.binding(function() { return root.color; });
