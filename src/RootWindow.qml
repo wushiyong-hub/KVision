@@ -138,6 +138,7 @@ ApplicationWindow {
     }
 
     property string hikvisionRecordersJson: Context.readSetting("Hikvision", "recordersJson", "[]")
+    property bool recorderRailCollapsed: false
     onHikvisionRecordersJsonChanged: {
         if (hikvisionRecordersJson !== lastSavedRecordersJson) {
             lastSavedRecordersJson = hikvisionRecordersJson;
@@ -2998,6 +2999,129 @@ ApplicationWindow {
         }
     }
 
+    // XD-CCTV: always-on recorder quick-switch rail docked to the left edge
+    Rectangle {
+        id: recorderQuickSwitch
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: recorderRailCollapsed ? 18 : 190
+        z: 500
+        color: "#cc0f151b"
+        border.color: "#2a3540"
+        border.width: recorderRailCollapsed ? 0 : 1
+        visible: !Context.isAuxiliary
+
+        property var recordersList: {
+            try {
+                var arr = JSON.parse(rootWindow.hikvisionRecordersJson || "[]");
+                return arr || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        Behavior on width {
+            NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+        }
+
+        Rectangle {
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            width: 18
+            height: 46
+            radius: 6
+            color: "#1c242c"
+            border.color: "#2a3540"
+            border.width: 1
+            visible: recorderQuickSwitch.recordersList.length > 0
+
+            Text {
+                anchors.centerIn: parent
+                text: recorderRailCollapsed ? "›" : "‹"
+                color: "#8898a6"
+                font.pixelSize: 14
+                font.bold: true
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: recorderRailCollapsed = !recorderRailCollapsed
+            }
+        }
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 8
+            anchors.rightMargin: 22
+            spacing: 6
+            visible: !recorderRailCollapsed
+            clip: true
+
+            Text {
+                text: "录像机"
+                color: "#8898a6"
+                font.pixelSize: 11
+                font.bold: true
+                Layout.bottomMargin: 2
+            }
+
+            ListView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                model: recorderQuickSwitch.recordersList
+                spacing: 4
+                ScrollBar.vertical: StyledScrollBar {}
+
+                delegate: Rectangle {
+                    width: ListView.view.width
+                    height: 40
+                    radius: 6
+                    readonly property bool isActive: {
+                        var cur = (stackLayout.currentIndex >= 0 && stackLayout.currentIndex < layoutsCollectionModel.count)
+                                  ? layoutsCollectionModel.get(stackLayout.currentIndex) : null;
+                        return !!(cur && cur.isNvr && cur.nvrIp === modelData.ip);
+                    }
+                    color: isActive ? "#122b2e" : (railItemMouse.containsMouse ? "#1c242c" : "transparent")
+                    border.color: isActive ? "#00f5d4" : "transparent"
+                    border.width: 1
+
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.margins: 6
+                        spacing: 0
+
+                        Text {
+                            text: (modelData.name && modelData.name.trim() !== "") ? modelData.name : modelData.ip
+                            color: isActive ? "#00f5d4" : "white"
+                            font.pixelSize: 11
+                            font.bold: true
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
+                        Text {
+                            text: modelData.ip + " · " + ((modelData.cameras ? modelData.cameras.length : 0)) + " 路"
+                            color: "#8898a6"
+                            font.pixelSize: 9
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
+                    }
+
+                    MouseArea {
+                        id: railItemMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: rootWindow.ensureAndActivateRecorderLayout(modelData.ip)
+                    }
+                }
+            }
+        }
+    }
+
     // Separate utility Window for options (OptionsPanel contents)
     Window {
         id: optionsWindow
@@ -3081,6 +3205,56 @@ ApplicationWindow {
                 rootWindow.openAuxiliaryWindow();
             }
         }
+    }
+
+    // XD-CCTV: find (or create) the per-recorder preset layout and switch the main view to it
+    function ensureAndActivateRecorderLayout(ip) {
+        for (var li = 0; li < layoutsCollectionModel.count; ++li) {
+            var existing = layoutsCollectionModel.get(li);
+            if (existing && existing.isNvr && existing.nvrIp === ip) {
+                stackLayout.currentIndex = li;
+                return;
+            }
+        }
+
+        var recorders = [];
+        try {
+            recorders = JSON.parse(rootWindow.hikvisionRecordersJson || "[]");
+        } catch (e) {
+            recorders = [];
+        }
+        var recorder = null;
+        for (var ri = 0; ri < recorders.length; ++ri) {
+            if (recorders[ri] && recorders[ri].ip === ip) {
+                recorder = recorders[ri];
+                break;
+            }
+        }
+        if (!recorder) return;
+
+        var cameras = recorder.cameras || [];
+        var numCams = cameras.length;
+        if (numCams === 0) return;
+        var gridSize = Math.max(1, Math.ceil(Math.sqrt(numCams)));
+
+        var newLayout = layoutsCollectionModel.append();
+        var newIndex = layoutsCollectionModel.count - 1;
+        newLayout.size = Qt.size(gridSize, gridSize);
+        newLayout.name = (recorder.name && recorder.name.trim() !== "") ? recorder.name.trim() : ip;
+        newLayout.isNvr = true;
+        newLayout.nvrIp = ip;
+
+        for (var i = 0; i < numCams; ++i) {
+            var vp = newLayout.get(i);
+            if (vp) {
+                vp.url = "hikvision://" + ip + "/" + cameras[i].channelId;
+                vp.secondaryUrl = vp.url;
+                vp.volume = 0;
+            }
+        }
+
+        stackLayout.currentIndex = newIndex;
+        rootWindow.flushSettingsToDisk();
     }
 
     function flushSettingsToDisk() {
